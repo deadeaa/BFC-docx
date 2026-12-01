@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { FileBarChart, Search, RefreshCw, FileDown, Trash2, ChevronLeft, ChevronRight, CheckCircle2 } from 'lucide-react'
 import * as XLSX from 'xlsx'
 import api from '../../lib/api'
@@ -50,6 +51,7 @@ export default function ReportBatchOverfilledPage() {
   const { theme } = useTheme()
   const isDark = theme === 'dark'
   const { hasRole } = useAuth()
+  const navigate = useNavigate()
   const canDelete = hasRole('admin')
 
   const [reports, setReports] = useState<BOReport[]>([])
@@ -94,6 +96,14 @@ export default function ReportBatchOverfilledPage() {
   }, [toast])
 
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE))
+
+  function openReport(r: BOReport) {
+    const params = new URLSearchParams()
+    params.set('kode', r.kode_produk)
+    params.set('report', String(r.id))
+    if (r.no_batch) params.set('no_batch', r.no_batch)
+    navigate(`/perhitungan/batch-overfilled?${params.toString()}`)
+  }
 
   async function handleDelete() {
     if (!deleteTarget) return
@@ -187,7 +197,7 @@ export default function ReportBatchOverfilledPage() {
           </h1>
         </div>
         <p className={cn('text-sm ml-12', isDark ? 'text-gray-400' : 'text-gray-500')}>
-          Riwayat semua perhitungan batch overfilled yang telah disimpan.
+          Klik baris untuk membuka detail perhitungan. Riwayat semua batch overfilled yang telah disimpan.
         </p>
       </div>
 
@@ -262,7 +272,12 @@ export default function ReportBatchOverfilledPage() {
                 {reports.map((r, i) => (
                   <tr
                     key={r.id}
-                    className={cn('transition-colors', isDark ? 'hover:bg-gray-700/40' : 'hover:bg-gray-50')}
+                    onClick={() => openReport(r)}
+                    className={cn(
+                      'transition-colors cursor-pointer',
+                      isDark ? 'hover:bg-gray-700/40' : 'hover:bg-gray-50'
+                    )}
+                    title="Klik untuk membuka detail perhitungan"
                   >
                     <td className={cn(td, 'text-gray-400 text-xs w-10')}>{(page - 1) * PAGE_SIZE + i + 1}</td>
                     <td className={td}>
@@ -290,7 +305,10 @@ export default function ReportBatchOverfilledPage() {
                     {canDelete && (
                       <td className={cn(td, 'text-center')}>
                         <button
-                          onClick={() => setDeleteTarget(r)}
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            setDeleteTarget(r)
+                          }}
                           className={cn(
                             'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors',
                             isDark ? 'text-red-400 hover:bg-red-400/10' : 'text-red-600 hover:bg-red-50'
@@ -315,7 +333,7 @@ export default function ReportBatchOverfilledPage() {
             </span>
             <div className="flex items-center gap-1.5">
               <button
-                onClick={() => setPage((p) => Math.max(1, p - 1))}
+                onClick={(e) => { e.stopPropagation(); setPage((p) => Math.max(1, p - 1)) }}
                 disabled={page <= 1}
                 className={cn(
                   'flex items-center gap-1 px-2.5 py-1.5 rounded-lg border text-xs font-medium transition-colors disabled:opacity-40 disabled:cursor-not-allowed',
@@ -329,7 +347,7 @@ export default function ReportBatchOverfilledPage() {
                 Halaman {page} / {totalPages}
               </span>
               <button
-                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                onClick={(e) => { e.stopPropagation(); setPage((p) => Math.min(totalPages, p + 1)) }}
                 disabled={page >= totalPages}
                 className={cn(
                   'flex items-center gap-1 px-2.5 py-1.5 rounded-lg border text-xs font-medium transition-colors disabled:opacity-40 disabled:cursor-not-allowed',
