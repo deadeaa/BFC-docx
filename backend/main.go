@@ -95,6 +95,7 @@ func main() {
 		protected.GET("/batch-overfilled/reports", boHandler.ListReports)
 		protected.GET("/batch-overfilled/reports/product/:kode", boHandler.GetProductReports)
 		protected.GET("/batch-overfilled/reports/latest/:kode", boHandler.GetLatestReport)
+		protected.GET("/batch-overfilled/reports/single/:id", boHandler.GetReport)
 
 		protected.DELETE("/batch-khusus/reports/:id", middleware.RequireRole("admin"), bkHandler.DeleteReport)
 		protected.DELETE("/batch-overfilled/reports/:id", middleware.RequireRole("admin"), boHandler.DeleteReport)

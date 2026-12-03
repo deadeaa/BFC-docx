@@ -235,7 +235,7 @@ export default function HistoryModalBK({
                       
                       <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs mb-2">
                         <div>
-                          <span className={isDark ? 'text-gray-400' : 'text-gray-500'}>Tanggal Produksi</span>
+                          <span className={isDark ? 'text-gray-400' : 'text-gray-500'}>Tanggal</span>
                           <p className={cn('font-medium', isDark ? 'text-gray-200' : 'text-gray-700')}>
                             <Calendar size={12} className="inline mr-1" />
                             {new Date(report.tgl_pembuatan).toLocaleDateString('id-ID', {
@@ -258,7 +258,7 @@ export default function HistoryModalBK({
                           </p>
                         </div>
                         <div>
-                          <span className={isDark ? 'text-gray-400' : 'text-gray-500'}>Pembuat (Staff)</span>
+                          <span className={isDark ? 'text-gray-400' : 'text-gray-500'}>Dibuat Oleh</span>
                           <p className={cn('font-medium', isDark ? 'text-gray-200' : 'text-gray-700')}>
                             <User size={12} className="inline mr-1" />
                             {report.created_by_name || `User ${report.created_by}`}

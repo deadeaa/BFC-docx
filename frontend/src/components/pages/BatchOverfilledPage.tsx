@@ -5,6 +5,7 @@ import { useTheme } from '../../context/ThemeContext'
 import { cn } from '../../lib/utils'
 import HistoryModal from '../../components/HistoryModal'
 import { useAuth } from '../../context/AuthContext'
+import { useSearchParams } from 'react-router-dom'
 
 interface BOMaterial {
   id: number
@@ -174,6 +175,7 @@ export default function BatchOverfilledPage() {
   const { theme } = useTheme()
   const isDark = theme === 'dark'
   const { user } = useAuth()
+  const [searchParams] = useSearchParams()
 
   const canCalculateBO =
     user?.role === 'admin' ||
@@ -346,6 +348,59 @@ export default function BatchOverfilledPage() {
       setLoadingLatest(false)
     }
   }, [loadHistory])
+
+  useEffect(() => {
+    const kode = searchParams.get('kode')
+    const reportId = searchParams.get('report')
+    const noBatchQuery = searchParams.get('no_batch')
+    if (!kode) return
+
+    ;(async () => {
+      await handleSelectKode(kode)
+
+      let rep: BOReport | null = null
+
+      if (reportId) {
+        try {
+          const res = await api.get<BOReport>(`/batch-overfilled/reports/single/${reportId}`)
+          rep = res.data
+        } catch {
+          rep = null
+        }
+      } else if (noBatchQuery) {
+        try {
+          const res = await api.get<BOReport[]>(`/batch-overfilled/reports/product/${kode}`, {
+            params: { no_batch: noBatchQuery, limit: 100 },
+          })
+          rep = (res.data || [])[0] ?? null
+        } catch {
+          rep = null
+        }
+      }
+
+      if (!rep || !rep.detail_json) return
+
+      try {
+        const detail: ReportDetail = JSON.parse(rep.detail_json)
+        const detailMaterials = detail.materials || []
+        const directCount = Math.max(detailMaterials.length - 1, 0)
+
+        const inputs = detailMaterials.slice(0, directCount).map((m: any) => {
+          const v = m.hasil_batching
+          return v != null ? String(v) : ''
+        })
+
+        setInputRaws(inputs)
+        setBobotTotalRaw(rep.bobot_total != null ? String(rep.bobot_total) : '')
+        setNoBatch(rep.no_batch || '')
+        setLatestReport(rep)
+        setSavedReport(rep)
+        setDataChanged(false)
+      } catch (e) {
+        console.error('Gagal parse detail_json:', e)
+      }
+    })()
+  }, [searchParams])
 
   useEffect(() => {
     if (selectedKode && showHistory) loadHistory(selectedKode)

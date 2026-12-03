@@ -246,7 +246,7 @@ export default function HistoryModal({
                           </p>
                         </div>
                         <div>
-                          <span className={isDark ? 'text-gray-400' : 'text-gray-500'}>Dibuat</span>
+                          <span className={isDark ? 'text-gray-400' : 'text-gray-500'}>Dibuat Oleh</span>
                           <p className={cn('font-medium', isDark ? 'text-gray-200' : 'text-gray-700')}>
                             {report.created_by_name || 'User'}
                             <br />

@@ -191,3 +191,17 @@ func (h *BatchOverfilledHandler) DeleteReport(c *gin.Context) {
 
 	c.JSON(http.StatusOK, gin.H{"message": "Report berhasil dihapus"})
 }
+
+func (h *BatchOverfilledHandler) GetReport(c *gin.Context) {
+	id, err := strconv.Atoi(c.Param("id"))
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"message": "ID tidak valid"})
+		return
+	}
+	rep, err := h.db.GetBOReportByID(c, id)
+	if err != nil {
+		c.JSON(http.StatusNotFound, gin.H{"message": "Report tidak ditemukan"})
+		return
+	}
+	c.JSON(http.StatusOK, rep)
+}
